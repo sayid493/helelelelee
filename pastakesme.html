@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pasta Kesme Animasyonu</title>
+<style>
+body, html {
+  margin:0; padding:0;
+  width:100%; height:100%;
+  background-color:#FFC0CB;
+  overflow:hidden;
+  display:flex; justify-content:center; align-items:center;
+}
+
+#canvasContainer { position:relative; }
+#cakeCanvas { background:none; display:block; }
+
+#cutBtn {
+  position:absolute;
+  bottom:-60px;
+  left:50%;
+  transform:translateX(-50%);
+  padding:10px 20px;
+  font-size:18px;
+  border:none;
+  border-radius:5px;
+  background-color:#FF4444;
+  color:white;
+  cursor:pointer;
+}
+
+#animeGirl {
+  position:absolute;
+  bottom:-500px;
+  left:50%;
+  transform:translateX(-50%) scale(0.5);
+  width:250px;
+  transition: all 2.5s ease-in-out;
+  z-index:2000;
+}
+
+#fade {
+  position:absolute;
+  top:0; left:0; width:100%; height:100%;
+  background:black;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity 2s ease-in-out;
+  z-index:3000;
+}
+</style>
+</head>
+<body>
+<div id="canvasContainer">
+  <canvas id="cakeCanvas" width="400" height="400"></canvas>
+  <button id="cutBtn">Kes</button>
+  <img id="animeGirl" src="e1ef2d350c204d4a5b51f519941189c2.png" alt="Anime Kız">
+</div>
+<div id="fade"></div>
+
+<script>
+const canvas = document.getElementById('cakeCanvas');
+const ctx = canvas.getContext('2d');
+const animeGirl = document.getElementById('animeGirl');
+const fade = document.getElementById('fade');
+const cutBtn = document.getElementById('cutBtn');
+
+const centerX = canvas.width/2;
+const centerY = canvas.height/2;
+const radius = 120;
+
+let currentAngle = Math.PI/4;
+let slices = [];
+const maxSlices = 2;
+
+function drawCake(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  // Tabak
+  ctx.strokeStyle='black';
+  ctx.lineWidth=8;
+  ctx.beginPath();
+  ctx.arc(centerX, centerY, radius+10, 0, Math.PI*2);
+  ctx.stroke();
+  // Pasta
+  ctx.fillStyle='#613c00';
+  ctx.beginPath();
+  ctx.arc(centerX, centerY, radius, 0, Math.PI*2);
+  ctx.fill();
+  // Kırmızı çizgiler
+  slices.forEach(a=>{
+    const ex=centerX+radius*Math.cos(a);
+    const ey=centerY+radius*Math.sin(a);
+    ctx.strokeStyle='red';
+    ctx.lineWidth=4;
+    ctx.beginPath();
+    ctx.moveTo(centerX, centerY);
+    ctx.lineTo(ex, ey);
+    ctx.stroke();
+  });
+  if(slices.length<maxSlices){
+    const ex=centerX+radius*Math.cos(currentAngle);
+    const ey=centerY+radius*Math.sin(currentAngle);
+    ctx.strokeStyle='rgba(255,0,0,0.5)';
+    ctx.lineWidth=3;
+    ctx.beginPath();
+    ctx.moveTo(centerX, centerY);
+    ctx.lineTo(ex, ey);
+    ctx.stroke();
+  }
+}
+drawCake();
+
+function getCanvasCoords(clientX,clientY){
+  const rect=canvas.getBoundingClientRect();
+  return {x:clientX-rect.left, y:clientY-rect.top};
+}
+function updateAngle(clientX,clientY){
+  const pos=getCanvasCoords(clientX,clientY);
+  currentAngle=Math.atan2(pos.y-centerY,pos.x-centerX);
+  drawCake();
+}
+
+canvas.addEventListener('mousemove', e=>updateAngle(e.clientX,e.clientY));
+canvas.addEventListener('touchmove', e=>{
+  e.preventDefault();
+  updateAngle(e.touches[0].clientX,e.touches[0].clientY);
+},{passive:false});
+
+function cutCake(){
+  if(slices.length >= maxSlices){
+    // Anime kız animasyonu
+    animeGirl.style.bottom='0%';
+    animeGirl.style.transform='translateX(-50%) scale(2)';
+
+    // Ekranı karart
+    setTimeout(()=>{
+      fade.style.opacity=1;
+    }, 2500); // kız yukarı geldikten sonra
+
+    setTimeout(()=>{
+      window.location.href='pastakesildi.html';
+      window.location.href = `pastakesildi.html?slice1=${slices[0]}&slice2=${slices[1]}`;
+    }, 5000);
+    return;
+  }
+  slices.push(currentAngle);
+  drawCake();
+}
+
+canvas.addEventListener('click', cutCake);
+cutBtn.addEventListener('click', cutCake);
+</script>
+</body>
+</html>

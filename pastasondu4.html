@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pasta Kutlama</title>
+<style>
+  body, html {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    overflow: hidden;
+    background-color: #FFC0CB;
+    user-select: none;
+    cursor: crosshair;
+  }
+
+  /* Pasta ortada */
+  #cake {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 300px;
+    height: 300px;
+    transform: translate(-50%, -50%);
+    z-index: 1;
+  }
+
+  /* Alt kedi */
+  #cat {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 200px;
+    height: 200px;
+    transform: translateX(-50%);
+    z-index: 2;
+  }
+
+  /* Patlama animasyonu */
+  .fire-animation {
+    position: absolute;
+    width: 60px;
+    height: 60px;
+    pointer-events: none;
+    animation: fireEffect 0.5s forwards;
+    z-index: 999;
+  }
+
+  @keyframes fireEffect {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(2); opacity: 0.7; }
+    100% { transform: scale(1); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<img id="cake" src="pastamumlusonuk.png" alt="Pasta">
+<img id="cat" src="kedi.png" alt="Kedi">
+
+<script>
+let totalFire = 0;        // Toplam patlama sayısı
+const maxFire = 50;       // Ekranı doldurduğunda yönlendirme
+
+document.addEventListener('click', () => {
+  for (let i = 0; i < 8; i++) { // Her tıklamada 8 patlama
+    const fire = document.createElement('img');
+    fire.src = 'kedipati.png';
+    fire.className = 'fire-animation';
+
+    // Ekranda rastgele pozisyon
+    fire.style.left = Math.random() * (window.innerWidth - 60) + 'px';
+    fire.style.top = Math.random() * (window.innerHeight - 60) + 'px';
+
+    document.body.appendChild(fire);
+    setTimeout(() => fire.remove(), 500);
+
+    totalFire++;
+    if (totalFire >= maxFire) {
+      setTimeout(() => {
+        window.location.href = 'pastakesme.html';
+      }, 500);
+      break;
+    }
+  }
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yemek Yeme Animasyonu</title>
+<style>
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    overflow: hidden; background-color: #FFC0CB;
+  }
+  #container { width: 100%; height: 100%; position: relative; touch-action: none; }
+  
+  /* Canvas kekin olduğu yer */
+  #gameCanvas {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%); z-index: 1;
+    background-color: transparent; 
+  }
+
+  .fire-animation {
+    position: absolute; width: 60px; height: 60px;
+    pointer-events: none; animation: spinScale 0.8s forwards; z-index: 4;
+  }
+
+  @keyframes spinScale {
+    0% { transform: scale(1) rotate(0deg); opacity: 1; }
+    100% { transform: scale(1) rotate(360deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+<div id="container">
+  <canvas id="gameCanvas"></canvas>
+</div>
+<audio id="sound" src="Minecraft Eating - Sound Effect (HD).mp3"></audio>
+
+<script>
+const container = document.getElementById('container');
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const sound = document.getElementById('sound');
+
+let totalBites = 0; // Kaç kere "ısırık" alındı
+const requiredBites = 7; // Toplamda kaç tıklamada bitsin? (Bunu istediğin gibi ayarla)
+
+const img = new Image();
+const params = new URLSearchParams(window.location.search);
+img.src = params.get('img') ? decodeURIComponent(params.get('img')) : 'pastamumlusonuk.png';
+
+img.onload = () => {
+  canvas.width = 300;
+  canvas.height = 300;
+  ctx.drawImage(img, 0, 0, 300, 300);
+};
+
+container.addEventListener('click', function(e) {
+  // 1. Kaşık animasyonu (Tıklanan yerde çıkar)
+  spawnSpoon(e.clientX, e.clientY);
+
+  // 2. 1 saniye arayla 3 tane "Yeme" işlemi başlat
+  for (let i = 0; i < 3; i++) {
+    setTimeout(() => {
+      eatAnimation();
+    }, i * 300); // 0ms, 300ms ve 600ms sonra (toplamda ~1 saniye)
+  }
+});
+
+function spawnSpoon(x, y) {
+  const spoon = document.createElement('img');
+  spoon.src = 'kasik.webp';
+  spoon.className = 'fire-animation';
+  spoon.style.left = (x - 30) + 'px';
+  spoon.style.top = (y - 30) + 'px';
+  document.body.appendChild(spoon);
+  spoon.addEventListener('animationend', () => spoon.remove());
+}
+
+function eatAnimation() {
+  // Ses çal
+  sound.currentTime = 0;
+  sound.play();
+
+  // Rastgele ama merkeze yakın noktalar belirle (Keki kapatması için)
+  const margin = 50; 
+  const randomX = margin + Math.random() * (canvas.width - margin * 2);
+  const randomY = margin + Math.random() * (canvas.height - margin * 2);
+
+  // Canvas üzerine pembe daire çiz (Yemiş gibi)
+  ctx.beginPath();
+  ctx.arc(randomX, randomY, 40, 0, Math.PI * 2);
+  ctx.fillStyle = '#FFC0CB';
+  ctx.fill();
+
+  totalBites++;
+
+  // Eğer yeterince ısırık alındıysa (Örn: 15 tıklama * 3 daire = 45 daire)
+  // Veya her yerin kapandığından emin olmak için sayıyı artırabilirsin
+  if (totalBites >= (requiredBites * 3)) {
+    // Son bir kez her yeri pembe yap (Garanti olsun diye)
+    ctx.fillStyle = '#FFC0CB';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    setTimeout(() => {
+      window.location.href = "sonraki.html";
+    }, 500);
+  }
+}
+</script>
+</body>
+</html>

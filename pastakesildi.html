@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pasta Dilimi Görseli</title>
+<style>
+body, html{
+  margin:0; padding:0; height:100%; display:flex; justify-content:center; align-items:center;
+  background:#FFC0CB;
+}
+img{
+      position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 300px;
+    height: 300px;
+    transform: translate(-50%, -50%);
+    z-index: 1;
+  }
+</style>
+</head>
+<body>
+
+<img id="cakeSlice" src="" alt="Pasta Dilimi">
+
+<script>
+// URL'den açılar
+const params = new URLSearchParams(window.location.search);
+let slice1 = parseFloat(params.get("slice1"));
+let slice2 = parseFloat(params.get("slice2"));
+
+// Güvenlik
+if(isNaN(slice1) || isNaN(slice2)){
+  slice1 = 0;
+  slice2 = Math.PI / 4;
+}
+
+// img dosyası (10 dilimlik örnek)
+function getImageIndex(slice1, slice2){
+  function normalize(a){ return (a + 2*Math.PI) % (2*Math.PI); }
+  slice1 = normalize(slice1);
+  slice2 = normalize(slice2);
+
+  let diff = slice2 - slice1;
+  if(diff < 0) diff += 2*Math.PI;
+  if(diff > Math.PI) diff = 2*Math.PI - diff;
+
+  let diffDeg = diff * 180 / Math.PI;
+
+  const steps = 10;
+  const stepAngle = 180 / steps;
+
+  let index = Math.floor(diffDeg / stepAngle) + 1;
+  if(index > 10) index = 10;
+  if(index < 1) index = 1;
+  return index;
+}
+
+// img ayarla
+const img = document.getElementById("cakeSlice");
+const imgIndex = getImageIndex(slice1, slice2);
+const imgName = "pastadilimi" + imgIndex + ".png";
+img.src = imgName;
+
+// ekrana dokununca diger.html'ye yönlendir ve img adını gönder
+document.body.addEventListener("click", ()=>{
+  window.location.href = `yaklastik.html?img=${encodeURIComponent(imgName)}`;
+});
+</script>
+
+</body>
+</html>

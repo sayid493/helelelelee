@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fotoğraf Container</title>
+<style>
+  /* Tam ekran container */
+  body, html {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+  }
+  .container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background-color: #FFC0CB; /* arka plan renk, değiştirilebilir */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  /* Ortadaki büyük fotoğraf */
+  .main-photo {
+
+    width: 60%;
+    max-width: 400px;
+  }
+
+  /* En alta doğru kutucuk (ikinci fotoğraf için) */
+  .bottom-box {
+    position: absolute;
+    bottom: 50px; /* ekrandan biraz yukarıda */
+    left: 50%;
+    transform: translateX(-50%);
+    width: 200px;  /* kutucuk boyutu */
+    height: 150px;  /* kutucuk boyutu */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    font-weight: bold;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <img src="pastamumlu4.png" alt="pasta" class="main-photo">
+  
+  <a href="dilek.html">
+    <div class="bottom-box">
+      <img src="dilek.png" alt="Fotoğraf 2" style="width:100%; height:100%;">
+    </div>
+  </a>
+</div>
+
+</body>
+</html>

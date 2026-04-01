@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pasta ve Daire Oyunu</title>
+<style>
+  body, html {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    overflow: hidden;
+    background-color: #FFC0CB;
+    user-select: none;
+  }
+
+  .container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Pasta ortada */
+  #cake {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 300px;
+    height: 300px;
+    transform: translate(-50%, -50%);
+    z-index: 1;
+  }
+
+  /* Alt kedi */
+  #cat {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 200px;
+    height: 200px;
+    z-index: 2;
+  }
+
+  /* Üst container (daireyi içerecek) */
+#circleContainer {
+  position: absolute;
+  top: 50%;   /* pastanın ortasına göre */
+  left: 50%;  /* pastanın ortasına göre */
+  width: 60px;
+  height: 60px;
+  transform: translate(calc(-50% + -59px), calc(-50% - 33px));
+  z-index: 1;
+}
+
+  /* Boş halka (4 dolu - 4 boş) */
+#crosshair {
+  width: 100%;  /* Daire boyutu */
+  height: 100%;
+  border-radius: 100%;
+  
+  /* 4 dolu - 4 boş segment */
+  background: repeating-conic-gradient(
+    black 0deg 45deg,
+    transparent 45deg 90deg
+  );
+  
+  /* İçini tamamen boşaltmak için maskeleme */
+  -webkit-mask: radial-gradient(circle, transparent 40%, black 41%);
+  mask: radial-gradient(circle, transparent 40%, black 41%);
+
+  animation: spin 2s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  /* Patlama animasyonu */
+  .fire-animation {
+    position: absolute;
+    width: 60px;
+    height: 60px;
+    pointer-events: none;
+    animation: fireEffect 0.5s forwards;
+    z-index: 4;
+  }
+
+  @keyframes fireEffect {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(2); opacity: 0.7; }
+    100% { transform: scale(1); opacity: 0; }
+  }
+
+</style>
+</head>
+<body>
+<div class="container">
+  <img id="cake" src="pastamumlu4.png" alt="Pasta">
+  <img id="cat" src="kedi.png" alt="Kedi">
+
+  <!-- Üst container daire için -->
+  <div id="circleContainer">
+    <div id="crosshair"></div>
+  </div>
+</div>
+
+<script>
+const circleContainer = document.getElementById('circleContainer');
+
+// Tıklama olayları
+document.addEventListener('click', (e) => {
+  // Patlama animasyonu
+  const fire = document.createElement('img');
+  fire.src = 'kedipati.png';
+  fire.className = 'fire-animation';
+  fire.style.left = (e.clientX - 30) + 'px';
+  fire.style.top = (e.clientY - 30) + 'px';
+  document.body.appendChild(fire);
+
+  setTimeout(() => {
+    fire.remove();
+  }, 500);
+
+  // Eğer tıklama üst container içindeyse animasyon bitince yönlendir
+  const rect = circleContainer.getBoundingClientRect();
+  if (
+    e.clientX >= rect.left &&
+    e.clientX <= rect.right &&
+    e.clientY >= rect.top &&
+    e.clientY <= rect.bottom
+  ) {
+    setTimeout(() => {
+      window.location.href = 'pastasondu1.html';
+    }, 500);
+  }
+});
+</script>
+</body>
+</html>
